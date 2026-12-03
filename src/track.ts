@@ -77,6 +77,23 @@ export const KEYS: readonly Key[] = [
   "End",
 ];
 
+/**
+ * The value a control takes for an input: clamped, then caught by a mark within detent
+ * (pointer input only, so arrow keys can always step off a mark), else rounded to the step.
+ * Snapping looks at the raw value: rounding first could carry it out of a mark's catch.
+ */
+export function resolveValue(
+  next: number,
+  track: Track,
+  via: "pointer" | "keyboard",
+  snaps: readonly number[] = [],
+  detent = 0,
+): number {
+  const raw = clampValue(next, track);
+  const caught = via === "pointer" ? snapValue(raw, snaps, detent) : raw;
+  return clampValue(caught !== raw ? caught : quantize(raw, track), track);
+}
+
 /** The largest value a track can hold: on a wrapping track max is min again (360° is 0°). */
 export function topValue(track: Pick<Track, "min" | "max" | "step" | "wrap">): number {
   return track.wrap ? quantize(track.max - (track.step || 0), track) : track.max;

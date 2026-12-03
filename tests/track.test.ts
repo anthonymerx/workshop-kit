@@ -8,6 +8,7 @@ import {
   pathTrack,
   pullTrack,
   quantize,
+  resolveValue,
   snapValue,
   turnTrack,
 } from "../src/track";
@@ -83,5 +84,22 @@ test("keys move by a step, Shift and Page by ten, Home and End to the limits", (
     keyValue(10, "End", angle),
     355,
     "End on a full circle is the last step before 360, which is 0",
+  );
+});
+
+test("marks catch a drag, but arrow keys can always step off a mark", () => {
+  const t = lineTrack({ x: 0, y: 0 }, { x: 1, y: 0 }, 900, 4500, 10);
+  assert.equal(resolveValue(1213, t, "pointer", [1200, 1500], 30), 1200, "a drag near a mark is caught");
+  assert.equal(resolveValue(1210, t, "keyboard", [1200, 1500], 30), 1210, "a key step off a mark stays off");
+  assert.equal(
+    resolveValue(1247, t, "pointer", [1200, 1500], 30),
+    1250,
+    "beyond the catch, the value rounds to the step",
+  );
+  const half = lineTrack({ x: 0, y: 0 }, { x: 1, y: 0 }, 0, 10, 0.5);
+  assert.equal(
+    resolveValue(5.25, half, "pointer", [5], 0.4),
+    5,
+    "snapping looks at the raw value, not the rounded one",
   );
 });

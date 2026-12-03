@@ -6,7 +6,7 @@ import {
   keyValue,
   type Point,
   quantize,
-  snapValue,
+  resolveValue,
   type Track,
   topValue,
 } from "./track";
@@ -233,11 +233,7 @@ export function draggable(host: HTMLElement, options: DragOptions): Draggable {
     return space && track.position ? toClient(space, track.position(value)) : null;
   };
   const update = (next: number, via: "pointer" | "keyboard") => {
-    // Snap on the raw position, then round to the step: rounding first could carry a
-    // value out of a mark's catch (5.25 rounds to 5.5, beyond a 0.4 detent round 5).
-    const raw = clampValue(next, track);
-    const caught = snapValue(raw, options.snaps, options.detent);
-    const v = clampValue(caught !== raw ? caught : quantize(raw, track), track);
+    const v = resolveValue(next, track, via, options.snaps, options.detent);
     if (v === value) return;
     value = v;
     reflect();
