@@ -7,8 +7,8 @@ session, and each re-implemented the same parts or went without: 17 of 20 had no
 kind, and none linked to another workshop. The kit is where those parts are built and tested once. A workshop takes a
 copy, gives it its own colours and faces through tokens, and keeps its own look.
 
-It is MIT-licensed, has no runtime dependencies, and ships about 7.5 KB gzipped (JavaScript and CSS, measured by
-`npm run size` against a 15 KB budget).
+It is MIT-licensed, has no runtime dependencies, and ships about 11 KB gzipped (JavaScript and CSS for settings,
+navigation, dragging and motion, measured by `npm run size` against a 15 KB budget).
 
 ## What is in it
 
