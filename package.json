@@ -31,7 +31,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "size": "node --import tsx scripts/size.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run size",
-    "test:browser": "node scripts/browser-test.mjs"
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:kit": "node src/kit-browser-check.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

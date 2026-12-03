@@ -22,6 +22,7 @@ It is MIT-licensed, has no runtime dependencies, and ships about 7.5 KB gzipped 
 | `shelf.ts` | `mountShelfMark`, `mountMoreWorkshops`, `mountFooter`: the "Part of Officina" mark, three related workshops, and the footer block (licence, source, sources and credits, PRAVIEL). |
 | `vite.ts` | `workshopKit(config)`: a Vite plugin that puts the boot script into every page and allows its hash in a Content-Security-Policy meta. |
 | `kit-check.mjs` | `npm run kit:check` in a workshop: fails when the vendored copy differs from what the sync wrote. |
+| `kit-browser-check.mjs` | `npm run test:kit` in a workshop, after its build: serves `dist/` and checks each page in Chromium (keyboard use, Dark painted first after a reload, text size, reading layers, motion, reset, axe on the panel and on the whole page in Light and Dark, the panel at 375 px). `SHOTS=<dir>` also saves screenshots at 1440 and 390 px. |
 
 `npm run dev` serves a demo page that uses every part. It registers one of everything a workshop can register: an
 extra theme, three reading layers, an alternative typeface, sound, a toggle and a choice.
@@ -49,9 +50,11 @@ narrower than 40rem it is a bottom sheet.
 From the shelf root, for a workshop `<name>`:
 
 1. Vendor it: `python3 .tools/kit_sync.py <name>`. This writes `src/kit/` (the kit files, `shelf.json`, `LICENSE`,
-   `KIT.json`) and adds `"kit:check": "node src/kit/kit-check.mjs"` to package.json.
+   `KIT.json`) and adds the `kit:check` and `test:kit` scripts to package.json.
 2. In package.json, start `check` with `npm run kit:check && `. In biome.json, add `"!src/kit"` to
-   `files.includes`, so the formatter never touches the copy.
+   `files.includes`, so the formatter never touches the copy. In `.github/workflows/ci.yml`, after `npm run check`,
+   add `npx playwright install --with-deps chromium` and `npm run test:kit` (name extra pages after it, as in
+   `node src/kit/kit-browser-check.mjs index.html other.html`).
 3. Describe the workshop in `src/kit.config.ts`:
 
    ```ts
@@ -82,7 +85,8 @@ From the shelf root, for a workshop `<name>`:
    setting scales every `rem`. Multiply SVG label sizes by `var(--kit-label-scale)`. Mark the source text's layers
    with `data-kit-layer="original"`, `"transliteration"` or `"translation"`. Where a workshop reads
    `prefers-reduced-motion` in script, use `motionReduced()` instead, so the reader's choice wins.
-7. Run the workshop's checks, look at it at 1440 and 390 px in light and dark, and commit `src/kit/` with the change.
+7. Run `npm run check` and `SHOTS=/tmp/claude-1000/<name> npm run test:kit`, open the screenshots at 1440 and 390 px
+   in light and dark, and commit `src/kit/` with the change.
 
 Inline SVG that a workshop also saves as a file keeps its literal colours; theme it from the page's CSS with selectors
 scoped to the figure (they outrank the SVG's own `<style>`), so saved files are unchanged.
@@ -104,6 +108,7 @@ that theme's real colours whatever the page is showing.
 npm ci
 npm run check          # Biome, tsc, unit tests, demo build, size budget
 npm run test:browser   # Chromium and Firefox: keyboard use, persistence without flash, every setting, axe, 375 px
+npm run test:kit       # the integration check every workshop runs, here against the demo
 ```
 
 ## Limitations

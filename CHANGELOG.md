@@ -7,4 +7,4 @@
 - Settings panel: theme, text size, diagram labels, reading layers, typeface, motion, sound, and options a workshop registers.
 - Shelf navigation: the Officina mark, three related workshops, and the shared footer block.
 - A Vite plugin that injects the boot script and allows it in a Content-Security-Policy meta.
-- `kit-check.mjs`, which fails when a vendored copy was edited by hand.
+- `kit-check.mjs`, which fails when a vendored copy was edited by hand, and `kit-browser-check.mjs`, the integration check each workshop runs after its build.
