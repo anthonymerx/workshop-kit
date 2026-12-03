@@ -542,7 +542,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
-/* A turning grip: an arc with an arrowhead at each end, drawn in the accent colour through a mask. */
+/* A turning grip: a two-headed arrow (drag sideways to turn), in the accent colour through a mask. */
 .kit-knob-turn {
   display: grid;
   place-items: center;
@@ -551,14 +551,14 @@
 }
 .kit-knob-turn::before {
   content: "";
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   background: var(--kit-accent);
   -webkit-mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11c3 4.5 12 4.5 15 0'/%3E%3Cpath d='M3 7.2 4.5 11l3.9-.9M21 7.2 19.5 11l-3.9-.9'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4'/%3E%3C/svg%3E")
     center / contain no-repeat;
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11c3 4.5 12 4.5 15 0'/%3E%3Cpath d='M3 7.2 4.5 11l3.9-.9M21 7.2 19.5 11l-3.9-.9'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
 
