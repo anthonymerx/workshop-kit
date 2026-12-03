@@ -69,6 +69,7 @@ function layerFor(host: HTMLElement): HTMLElement {
 
 interface CoreOptions {
   readonly label: string;
+  readonly clip?: (() => Element | null) | undefined;
   readonly knobClass?: string | undefined;
   readonly anchor: () => Point | null;
   readonly surface?: (() => Element | null) | undefined;
@@ -100,6 +101,10 @@ function core(host: HTMLElement, options: CoreOptions): Core {
     if (!at) return;
     knob.style.left = `${at.x - box.left - host.clientLeft + host.scrollLeft}px`;
     knob.style.top = `${at.y - box.top - host.clientTop + host.scrollTop}px`;
+    // A mark scrolled out of a zoomed drawing takes its knob with it (still focusable).
+    const clip = options.clip?.()?.getBoundingClientRect();
+    const out = !!clip && (at.x < clip.left || at.x > clip.right || at.y < clip.top || at.y > clip.bottom);
+    knob.classList.toggle("kit-drag-offstage", out);
   };
 
   let active: { id: number; offset: Point } | null = null;
@@ -190,6 +195,8 @@ export interface DragOptions {
   readonly surface?: () => Element | null;
   /** Which presses on the surface start this drag. Default: all. */
   readonly accept?: (target: Element) => boolean;
+  /** The visible area of a scrolling drawing; the knob hides while its mark is outside it. */
+  readonly clip?: () => Element | null;
   readonly valueText?: (value: number) => string;
   /** Values that catch the drag when it passes within detent of them (the source's marks). */
   readonly snaps?: readonly number[];
@@ -239,6 +246,7 @@ export function draggable(host: HTMLElement, options: DragOptions): Draggable {
   };
   const c = core(host, {
     label: options.label,
+    clip: options.clip,
     knobClass: options.knobClass,
     anchor,
     surface: options.surface,

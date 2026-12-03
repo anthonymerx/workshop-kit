@@ -533,6 +533,10 @@
 .kit-drag-knob[hidden] {
   display: none;
 }
+.kit-drag-knob.kit-drag-offstage {
+  opacity: 0;
+  pointer-events: none;
+}
 .kit-drag-active {
   cursor: grabbing;
   user-select: none;

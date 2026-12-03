@@ -106,79 +106,85 @@ async function check(browser, url, file) {
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `${file.replace(/\.html$/, "")}-${name}.png`) });
   };
 
-  expect((await attr(page, "data-theme")) === "light", "System follows a light device");
-  expect(
-    (await page.evaluate(() => window.__kitFirstPaint?.theme)) === "light",
-    "the theme is set before the body",
-  );
   const button = page.locator(".kit-settings-button");
-  expect((await button.count()) === 1, "one Settings button");
-  expect((await button.textContent())?.trim() === "Settings", "the button is labelled Settings");
-  expect((await page.locator(".kit-shelf-mark").count()) === 1, "the Officina mark is on the page");
-  await axe(page, "whole page, light");
-  await shot("1440-light");
+  const hasSettings = (await button.count()) > 0;
+  if (!hasSettings) {
+    // A page that uses kit modules before it adopts Settings: check what it has.
+    console.log("  (no Settings on this page yet: checking its draggables)");
+    await axe(page, "whole page");
+  } else {
+    expect((await attr(page, "data-theme")) === "light", "System follows a light device");
+    expect(
+      (await page.evaluate(() => window.__kitFirstPaint?.theme)) === "light",
+      "the theme is set before the body",
+    );
+    expect((await button.count()) === 1, "one Settings button");
+    expect((await button.textContent())?.trim() === "Settings", "the button is labelled Settings");
+    expect((await page.locator(".kit-shelf-mark").count()) === 1, "the Officina mark is on the page");
+    await axe(page, "whole page, light");
+    await shot("1440-light");
 
-  // Keyboard alone.
-  await button.focus();
-  await page.keyboard.press("Enter");
-  await settle(page);
-  expect(
-    await page.evaluate(() => document.querySelector("dialog.kit-settings")?.open === true),
-    "Enter opens Settings",
-  );
-  expect(await activeIs(page, ".kit-settings input[value=system]"), "focus moves to the chosen theme");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  expect((await attr(page, "data-theme")) === "dark", "arrow keys choose Dark");
-  await axe(page, "panel, dark", ".kit-settings");
-  await page.keyboard.press("Escape");
-  expect(await activeIs(page, ".kit-settings-button"), "Escape closes Settings and returns focus");
+    // Keyboard alone.
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await settle(page);
+    expect(
+      await page.evaluate(() => document.querySelector("dialog.kit-settings")?.open === true),
+      "Enter opens Settings",
+    );
+    expect(await activeIs(page, ".kit-settings input[value=system]"), "focus moves to the chosen theme");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    expect((await attr(page, "data-theme")) === "dark", "arrow keys choose Dark");
+    await axe(page, "panel, dark", ".kit-settings");
+    await page.keyboard.press("Escape");
+    expect(await activeIs(page, ".kit-settings-button"), "Escape closes Settings and returns focus");
 
-  await page.reload();
-  expect(
-    (await page.evaluate(() => window.__kitFirstPaint?.theme)) === "dark",
-    "after a reload Dark is painted first",
-  );
-  await axe(page, "whole page, dark");
-  await shot("1440-dark");
-
-  await button.click();
-  await settle(page);
-  const before = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-  await page.click(".kit-settings label[title=Largest] >> nth=0");
-  const after = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-  expect(
-    Math.abs(after / before - 1.25) < 0.01,
-    `Largest text scales the root by 1.25 (${before} -> ${after})`,
-  );
-  await page.click(".kit-settings label[title=Standard] >> nth=0");
-
-  const layer = await page.evaluate(
-    () => document.querySelector(".kit-settings input[type=checkbox][value]")?.value,
-  );
-  if (layer) {
-    const marked = page.locator(`[data-kit-layer~="${layer}"]`);
-    const visibleBefore = (await marked.count()) > 0 && (await marked.first().isVisible());
-    await page.click(`.kit-settings label:has(input[value="${layer}"])`);
-    expect((await attr(page, "data-kit-hide")) === layer, `hiding ${layer} is recorded`);
-    if (visibleBefore) expect(!(await marked.first().isVisible()), `hiding ${layer} hides it on the page`);
     await page.reload();
     expect(
-      (await page.evaluate(() => window.__kitFirstPaint?.hide)) === layer,
-      `${layer} stays hidden from the first paint`,
+      (await page.evaluate(() => window.__kitFirstPaint?.theme)) === "dark",
+      "after a reload Dark is painted first",
     );
+    await axe(page, "whole page, dark");
+    await shot("1440-dark");
+
     await button.click();
     await settle(page);
+    const before = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    await page.click(".kit-settings label[title=Largest] >> nth=0");
+    const after = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(
+      Math.abs(after / before - 1.25) < 0.01,
+      `Largest text scales the root by 1.25 (${before} -> ${after})`,
+    );
+    await page.click(".kit-settings label[title=Standard] >> nth=0");
+
+    const layer = await page.evaluate(
+      () => document.querySelector(".kit-settings input[type=checkbox][value]")?.value,
+    );
+    if (layer) {
+      const marked = page.locator(`[data-kit-layer~="${layer}"]`);
+      const visibleBefore = (await marked.count()) > 0 && (await marked.first().isVisible());
+      await page.click(`.kit-settings label:has(input[value="${layer}"])`);
+      expect((await attr(page, "data-kit-hide")) === layer, `hiding ${layer} is recorded`);
+      if (visibleBefore) expect(!(await marked.first().isVisible()), `hiding ${layer} hides it on the page`);
+      await page.reload();
+      expect(
+        (await page.evaluate(() => window.__kitFirstPaint?.hide)) === layer,
+        `${layer} stays hidden from the first paint`,
+      );
+      await button.click();
+      await settle(page);
+    }
+
+    await page.click(".kit-settings label:has(input[value=reduced])");
+    expect((await attr(page, "data-motion")) === "reduced", "Reduced motion applies");
+    await page.click(".kit-reset");
+    expect((await attr(page, "data-theme")) === "light", "Reset to defaults returns to System");
+    expect((await attr(page, "data-kit-hide")) === null, "Reset shows every layer");
+    await axe(page, "panel, light", ".kit-settings");
+    await page.keyboard.press("Escape");
   }
-
-  await page.click(".kit-settings label:has(input[value=reduced])");
-  expect((await attr(page, "data-motion")) === "reduced", "Reduced motion applies");
-  await page.click(".kit-reset");
-  expect((await attr(page, "data-theme")) === "light", "Reset to defaults returns to System");
-  expect((await attr(page, "data-kit-hide")) === null, "Reset shows every layer");
-  await axe(page, "panel, light", ".kit-settings");
-  await page.keyboard.press("Escape");
-
   // Every kit draggable on the page: keyboard parity, from its ends.
   for (const knob of await page.locator("[data-kit-drag]").all()) {
     if (!(await knob.isVisible())) continue;
@@ -201,7 +207,7 @@ async function check(browser, url, file) {
   }
   if ((await page.locator("[data-kit-drag]").count()) > 0) await axe(page, "page with its draggables");
 
-  for (const scheme of ["light", "dark"]) {
+  for (const scheme of hasSettings ? ["light", "dark"] : []) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.setViewportSize({ width: 375, height: 760 });
     expect(

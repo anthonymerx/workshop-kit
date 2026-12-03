@@ -66,7 +66,12 @@ export function startSettings(config: KitConfig, win: Window = window): KitRunti
   };
 }
 
-/** True when motion should be reduced, by the reader's choice or the device's. */
+/**
+ * True when motion should be reduced: by the reader's choice in Settings, or, on a page
+ * without the settings boot script, by the device's preference.
+ */
 export function motionReduced(doc: Document = document): boolean {
-  return doc.documentElement.getAttribute("data-motion") === "reduced";
+  const chosen = doc.documentElement.getAttribute("data-motion");
+  if (chosen) return chosen === "reduced";
+  return doc.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches ?? false;
 }
