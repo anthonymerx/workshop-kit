@@ -105,12 +105,17 @@
   --kit-duration-long: 0ms;
   scroll-behavior: auto !important;
 }
+/* 0s, not the common 0.01ms: transition-property defaults to "all", so a tiny duration on
+   every element would turn each layout change into a transition, and script that changes a
+   class and measures at once would read the old size until the next frame. */
 :root[data-motion="reduced"] *,
 :root[data-motion="reduced"] *::before,
 :root[data-motion="reduced"] *::after {
-  animation-duration: 0.01ms !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
 

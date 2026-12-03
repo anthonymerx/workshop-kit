@@ -161,7 +161,19 @@ async function run(browserType) {
   const swing = await page.evaluate(
     () => getComputedStyle(document.querySelector(".demo-pendulum span")).animationDuration,
   );
-  expect(parseFloat(swing) < 0.01, `animations stop under reduced motion (${swing})`);
+  expect(parseFloat(swing) === 0, `animations stop under reduced motion (${swing})`);
+  const sized = await page.evaluate(() => {
+    // A size change must apply at once: no transition may be introduced under reduced motion.
+    const probe = document.createElement("div");
+    probe.style.width = "10px";
+    document.body.append(probe);
+    probe.getBoundingClientRect();
+    probe.style.width = "300px";
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    return width;
+  });
+  expect(sized === 300, `a size change applies at once under reduced motion (${sized})`);
 
   await page.click(".kit-settings label:has(input[value=alternative])");
   expect((await attr(page, "data-kit-typeface")) === "alternative", "the alternative typeface applies");
