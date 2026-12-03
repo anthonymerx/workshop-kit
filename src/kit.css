@@ -450,6 +450,7 @@
 }
 .kit-more-list a {
   display: flex;
+  font-size: inherit;
   flex-direction: column;
   gap: var(--kit-space-1);
   height: 100%;
@@ -481,6 +482,8 @@
 .kit-more-all a,
 .kit-footer a {
   color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .kit-footer {

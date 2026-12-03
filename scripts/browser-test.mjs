@@ -97,6 +97,12 @@ async function run(browserType) {
     "a page's nav rule does not lay out the More workshops strip",
   );
   expect(
+    (await page.evaluate(
+      () => getComputedStyle(document.querySelector(".kit-more-all a")).textDecorationLine,
+    )) === "underline",
+    "a page's nav link rule does not hide the underline of the link to Officina",
+  );
+  expect(
     await page.evaluate(() => !document.querySelector(".kit-settings :is(header, footer, section, nav)")),
     "the panel uses no element a page styles globally",
   );

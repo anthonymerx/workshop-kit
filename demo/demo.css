@@ -244,3 +244,7 @@ footer {
 nav {
   display: flex;
 }
+nav a {
+  font-size: 0.8rem;
+  text-decoration: none;
+}
