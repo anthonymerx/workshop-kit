@@ -1,0 +1,123 @@
+# workshop-kit
+
+Settings, shelf navigation and design tokens for the Officina workshops, written once and vendored into each.
+
+Twenty source-text workshops on the shelf (haidao, seked, stoicheia and the rest) were each built in their own
+session, and each re-implemented the same parts or went without: 17 of 20 had no dark theme and no preference of any
+kind, and none linked to another workshop. The kit is where those parts are built and tested once. A workshop takes a
+copy, gives it its own colours and faces through tokens, and keeps its own look.
+
+It is MIT-licensed, has no runtime dependencies, and ships about 7.5 KB gzipped (JavaScript and CSS, measured by
+`npm run size` against a 15 KB budget).
+
+## What is in it
+
+| File | What it does |
+| --- | --- |
+| `tokens.css` | Custom properties a workshop overrides: spacing, a type scale, radii, semantic colours (`--kit-ground`, `--kit-surface`, `--kit-ink`, `--kit-muted`, `--kit-rule`, `--kit-accent`, `--kit-positive`, `--kit-warning`, `--kit-focus`), motion durations. Themes are sets of values selected by `data-theme` on `<html>`. Also the rules for text size, reduced motion and hidden reading layers. |
+| `settings.ts` | The settings model: defaults, validation of anything read from storage, one versioned key per workshop (`officina:<workshop>:settings:v1`), and the map from settings to `<html>` attributes. |
+| `boot.ts` | The pre-paint script: applies stored settings before the body is parsed, so there is no flash of the wrong theme. |
+| `dom.ts` | `startSettings(config)`: loads, applies, and keeps settings applied when the reader, the device or another tab changes them. |
+| `panel.ts`, `kit.css` | `mountSettings(host, kit)`: a Settings button and a modal dialog (Appearance, Reading, Motion, Sound, and the workshop's own options). |
+| `shelf.ts` | `mountShelfMark`, `mountMoreWorkshops`, `mountFooter`: the "Part of Officina" mark, three related workshops, and the footer block (licence, source, sources and credits, PRAVIEL). |
+| `vite.ts` | `workshopKit(config)`: a Vite plugin that puts the boot script into every page and allows its hash in a Content-Security-Policy meta. |
+| `kit-check.mjs` | `npm run kit:check` in a workshop: fails when the vendored copy differs from what the sync wrote. |
+
+`npm run dev` serves a demo page that uses every part. It registers one of everything a workshop can register: an
+extra theme, three reading layers, an alternative typeface, sound, a toggle and a choice.
+
+## Settings
+
+| Group | Choices | Reaches the page as |
+| --- | --- | --- |
+| Appearance | Theme: System, Light, Dark, and any theme the workshop registers | `data-theme`, `data-scheme` |
+| | Text size: four steps (0.875, 1, 1.125, 1.25 of the root size) | `data-kit-text`, `--kit-text-scale` |
+| | Diagram labels: four steps (0.85, 1, 1.2, 1.4) | `data-kit-labels`, `--kit-label-scale` |
+| Reading | Original script, transliteration, translation: whichever the workshop has; one always stays shown | `data-kit-hide` |
+| | Typeface, if the workshop registers an alternative | `data-kit-typeface` |
+| Motion | System, Full, Reduced | `data-motion` |
+| Sound | On or off, and volume, if the workshop registers sound | `kit.store.get()` |
+| This workshop | Toggles and choices the workshop registers | `data-opt-<id>` |
+
+Choices apply at once and are saved in the browser (only what differs from the defaults is stored). The panel is a
+native `<dialog>`: it opens with Enter or Space on the button, takes focus to the current choice, works with arrow
+keys and Tab, closes with Escape, the close button or a click outside, and returns focus to the button. On screens
+narrower than 40rem it is a bottom sheet.
+
+## Adopting the kit
+
+From the shelf root, for a workshop `<name>`:
+
+1. Vendor it: `python3 .tools/kit_sync.py <name>`. This writes `src/kit/` (the kit files, `shelf.json`, `LICENSE`,
+   `KIT.json`) and adds `"kit:check": "node src/kit/kit-check.mjs"` to package.json.
+2. In package.json, start `check` with `npm run kit:check && `. In biome.json, add `"!src/kit"` to
+   `files.includes`, so the formatter never touches the copy.
+3. Describe the workshop in `src/kit.config.ts`:
+
+   ```ts
+   import type { KitConfig } from "./kit/settings.ts";
+   export const kitConfig: KitConfig = {
+     workshop: "<name>",
+     reading: [
+       { id: "original", label: "Classical Chinese", sample: "海島算經", lang: "zh-Hant" },
+       { id: "translation", label: "English", sample: "Sea Island Manual" },
+     ],
+   };
+   ```
+
+4. In vite.config.ts, add `workshopKit(kitConfig)` (from `./src/kit/vite.ts`) to `plugins`.
+5. In each page's entry module, import `./kit/tokens.css` and `./kit/kit.css` before the workshop's own CSS, then:
+
+   ```ts
+   const kit = startSettings(kitConfig);
+   mountSettings(headerSlot, kit);
+   mountShelfMark(markSlot, shelf);        // shelf: import shelf from "./kit/shelf.json"
+   mountMoreWorkshops(moreSlot, shelf);
+   mountFooter(footerSlot, shelf, { licence, repository, sources, language });
+   ```
+
+6. Theme the workshop through tokens: set `--kit-*` under `:root, [data-theme="light"]` and inside
+   `@media screen { [data-theme="dark"] { ... } }` (screen only, so printing stays light), then use `var(--kit-*)`
+   wherever the CSS had a literal colour. Replace `font-size` on `:root` with `--kit-root-size`, so the text-size
+   setting scales every `rem`. Multiply SVG label sizes by `var(--kit-label-scale)`. Mark the source text's layers
+   with `data-kit-layer="original"`, `"transliteration"` or `"translation"`. Where a workshop reads
+   `prefers-reduced-motion` in script, use `motionReduced()` instead, so the reader's choice wins.
+7. Run the workshop's checks, look at it at 1440 and 390 px in light and dark, and commit `src/kit/` with the change.
+
+Inline SVG that a workshop also saves as a file keeps its literal colours; theme it from the page's CSS with selectors
+scoped to the figure (they outrank the SVG's own `<style>`), so saved files are unchanged.
+
+## How it works
+
+The boot script and the page compute the same attributes from the same stored value. The script is plain ES2015
+source (it runs before any module loads); `tests/boot.test.ts` runs it against a fake window for 25 stored values,
+including malformed JSON, arrays, `__proto__` and out-of-range steps, under four device preferences, and requires the
+result to equal what `attributes()` in `settings.ts` produces. The Vite plugin inserts the script right after
+`<meta charset>` and adds its `sha256` hash to `script-src`, so a strict policy keeps working.
+
+Theme swatches in the panel carry `data-theme` themselves, and token selectors match any element, so each swatch shows
+that theme's real colours whatever the page is showing.
+
+## Checks
+
+```sh
+npm ci
+npm run check          # Biome, tsc, unit tests, demo build, size budget
+npm run test:browser   # Chromium and Firefox: keyboard use, persistence without flash, every setting, axe, 375 px
+```
+
+## Limitations
+
+- Settings live in one browser's storage; nothing syncs between devices, by design (no accounts, no tracking).
+- Text size scales what the workshop sizes in `rem`. Pixel sizes do not follow until the workshop converts them.
+- Reading layers work only where the workshop has marked its markup with `data-kit-layer`.
+- The related workshops are chosen at sync time from shared package keywords; a re-sync refreshes them.
+
+## License
+
+MIT, Copyright (c) 2026 Anthony Mercer. See [LICENSE](LICENSE).
+
+## Credits
+
+The demo quotes Euclid, *Elements* I, Definition 1, with T. L. Heath's English translation (1908). Its three
+related-workshop entries are real entries from Officina's catalogue.
