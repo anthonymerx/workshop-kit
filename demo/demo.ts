@@ -1,10 +1,10 @@
 import "../src/tokens.css";
 import "../src/kit.css";
 import "./demo.css";
-import { startSettings } from "../src/dom.ts";
-import { el, mountSettings } from "../src/panel.ts";
-import { mountFooter, mountMoreWorkshops, mountShelfMark, type ShelfSnapshot } from "../src/shelf.ts";
-import { demoConfig } from "./config.ts";
+import { startSettings } from "../src/dom";
+import { el, mountSettings } from "../src/panel";
+import { mountFooter, mountMoreWorkshops, mountShelfMark, type ShelfSnapshot } from "../src/shelf";
+import { demoConfig } from "./config";
 import shelfData from "./shelf.json";
 
 const shelf = shelfData as ShelfSnapshot;

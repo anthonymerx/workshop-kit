@@ -2,6 +2,6 @@
 import "../src/tokens.css";
 import "../src/kit.css";
 
-export { startSettings } from "../src/dom.ts";
-export { mountSettings } from "../src/panel.ts";
-export { mountFooter, mountMoreWorkshops, mountShelfMark } from "../src/shelf.ts";
+export { startSettings } from "../src/dom";
+export { mountSettings } from "../src/panel";
+export { mountFooter, mountMoreWorkshops, mountShelfMark } from "../src/shelf";

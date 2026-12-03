@@ -58,7 +58,7 @@ From the shelf root, for a workshop `<name>`:
 3. Describe the workshop in `src/kit.config.ts`:
 
    ```ts
-   import type { KitConfig } from "./kit/settings.ts";
+   import type { KitConfig } from "./kit/settings";
    export const kitConfig: KitConfig = {
      workshop: "<name>",
      reading: [
@@ -68,7 +68,8 @@ From the shelf root, for a workshop `<name>`:
    };
    ```
 
-4. In vite.config.ts, add `workshopKit(kitConfig)` (from `./src/kit/vite.ts`) to `plugins`.
+4. In vite.config.ts, add `workshopKit(kitConfig)` (from `./src/kit/vite`) to `plugins`. The kit's own imports have no
+   file extension, so it compiles whether or not a workshop sets `allowImportingTsExtensions`.
 5. In each page's entry module, import `./kit/tokens.css` and `./kit/kit.css` before the workshop's own CSS, then:
 
    ```ts

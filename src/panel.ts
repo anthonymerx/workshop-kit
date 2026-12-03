@@ -1,4 +1,4 @@
-import type { KitRuntime } from "./dom.ts";
+import type { KitRuntime } from "./dom";
 import {
   LABEL_STEPS,
   type LayerId,
@@ -7,7 +7,7 @@ import {
   type ThemeDef,
   themesOf,
   type WorkshopOption,
-} from "./settings.ts";
+} from "./settings";
 
 type Child = Node | string | null | undefined | false;
 

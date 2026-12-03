@@ -1,4 +1,4 @@
-import { type KitConfig, LAYERS, STANDARD_STEP, storageKey, TEXT_STEPS, themesOf } from "./settings.ts";
+import { type KitConfig, LAYERS, STANDARD_STEP, storageKey, TEXT_STEPS, themesOf } from "./settings";
 
 /**
  * The pre-paint script: an inline <script> at the top of <head> that sets the

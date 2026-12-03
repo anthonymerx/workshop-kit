@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import type { IndexHtmlTransformHook } from "vite";
-import { bootScript } from "../src/boot.ts";
-import { allowScript, workshopKit } from "../src/vite.ts";
+import { bootScript } from "../src/boot";
+import { allowScript, workshopKit } from "../src/vite";
 
 const config = { workshop: "vitetest" };
 

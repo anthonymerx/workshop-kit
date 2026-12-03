@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Plugin } from "vite";
-import { bootScript } from "./boot.ts";
-import type { KitConfig } from "./settings.ts";
+import { bootScript } from "./boot";
+import type { KitConfig } from "./settings";
 
 /** Adds a script hash to a Content-Security-Policy value that restricts scripts. */
 export function allowScript(policy: string, source: string): string {

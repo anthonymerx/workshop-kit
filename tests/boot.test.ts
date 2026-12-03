@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BOOT_SOURCE, bootConfig, bootScript } from "../src/boot.ts";
-import { attributes, type Environment, type KitConfig, load, storageKey } from "../src/settings.ts";
+import { BOOT_SOURCE, bootConfig, bootScript } from "../src/boot";
+import { attributes, type Environment, type KitConfig, load, storageKey } from "../src/settings";
 
 const config: KitConfig = {
   workshop: "boot",

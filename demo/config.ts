@@ -1,4 +1,4 @@
-import type { KitConfig } from "../src/settings.ts";
+import type { KitConfig } from "../src/settings";
 
 /** The demo registers one of everything a workshop can register. */
 export const demoConfig: KitConfig = {

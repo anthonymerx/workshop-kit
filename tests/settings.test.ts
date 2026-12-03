@@ -12,7 +12,7 @@ import {
   save,
   storageKey,
   themesOf,
-} from "../src/settings.ts";
+} from "../src/settings";
 
 const config: KitConfig = {
   workshop: "testshop",

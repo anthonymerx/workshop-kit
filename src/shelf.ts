@@ -1,4 +1,4 @@
-import { el } from "./panel.ts";
+import { el } from "./panel";
 
 /** One workshop as officina's catalogue describes it. */
 export interface ShelfEntry {

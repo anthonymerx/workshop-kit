@@ -6,7 +6,7 @@ import {
   type KitConfig,
   type SettingsStore,
   storageKey,
-} from "./settings.ts";
+} from "./settings";
 
 /** Sets or removes each attribute; null removes. */
 export function applyAttributes(root: Element, attrs: Record<string, string | null>): void {
