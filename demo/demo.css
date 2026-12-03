@@ -235,3 +235,12 @@ code {
     padding-right: var(--kit-space-4);
   }
 }
+
+/* Element rules like a workshop's, which must not reach into the kit's panel or strip. */
+header,
+footer {
+  min-height: 0;
+}
+nav {
+  display: flex;
+}

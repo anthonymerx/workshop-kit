@@ -94,7 +94,9 @@ export interface SettingsPanel {
 
 /**
  * Mounts the Settings button into host and the panel (a modal <dialog>) into
- * the body. Every change applies at once and is saved in this browser.
+ * the body. Every change applies at once and is saved in this browser. The panel
+ * uses only div, heading, fieldset and form elements, so a workshop's own rules
+ * for header, footer, section or nav never reach inside it.
  */
 export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel {
   const { store } = kit;
@@ -121,10 +123,10 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
     el(
       "div",
       { class: "kit-settings-sheet" },
-      el("header", { class: "kit-settings-head" }, el("h2", { id: titleId }, "Settings"), close),
+      el("div", { class: "kit-settings-head" }, el("h2", { id: titleId }, "Settings"), close),
       body,
       el(
-        "footer",
+        "div",
         { class: "kit-settings-foot" },
         reset,
         el("p", { class: "kit-note" }, "Saved in this browser only."),
@@ -145,7 +147,7 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
     const sections: HTMLElement[] = [];
 
     const themes = themesOf(config);
-    const appearance = el("section", { class: "kit-section" }, el("h3", {}, "Appearance"));
+    const appearance = el("div", { class: "kit-section" }, el("h3", {}, "Appearance"));
     appearance.append(
       radioGroup(
         "Theme",
@@ -204,7 +206,7 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
 
     const layers = config.reading ?? [];
     if (layers.length || config.typeface) {
-      const reading = el("section", { class: "kit-section" }, el("h3", {}, "Reading"));
+      const reading = el("div", { class: "kit-section" }, el("h3", {}, "Reading"));
       if (layers.length) {
         const group = el("fieldset", { class: "kit-group kit-layers" }, el("legend", {}, "Show"));
         const shown = layers.filter((layer) => !s.hidden.includes(layer.id));
@@ -256,7 +258,7 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
       sections.push(reading);
     }
 
-    const motion = el("section", { class: "kit-section" }, el("h3", {}, "Motion"));
+    const motion = el("div", { class: "kit-section" }, el("h3", {}, "Motion"));
     motion.append(
       radioGroup(
         "Animation",
@@ -274,7 +276,7 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
     sections.push(motion);
 
     if (config.sound) {
-      const sound = el("section", { class: "kit-section" }, el("h3", {}, "Sound"));
+      const sound = el("div", { class: "kit-section" }, el("h3", {}, "Sound"));
       const on = el("input", { type: "checkbox", name: name("sound") });
       on.checked = s.sound;
       on.addEventListener("change", () => set({ sound: on.checked }));
@@ -301,7 +303,7 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
 
     const options = config.options ?? [];
     if (options.length) {
-      const own = el("section", { class: "kit-section" }, el("h3", {}, "This workshop"));
+      const own = el("div", { class: "kit-section" }, el("h3", {}, "This workshop"));
       for (const option of options) own.append(optionControl(option, s, name(`opt-${option.id}`), set));
       sections.push(own);
     }

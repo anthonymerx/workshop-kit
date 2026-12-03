@@ -92,6 +92,14 @@ async function run(browserType) {
   await page.goto(BASE);
 
   expect((await attr(page, "data-theme")) === "light", "System follows a light device");
+  expect(
+    (await page.evaluate(() => getComputedStyle(document.querySelector(".kit-more")).display)) === "block",
+    "a page's nav rule does not lay out the More workshops strip",
+  );
+  expect(
+    await page.evaluate(() => !document.querySelector(".kit-settings :is(header, footer, section, nav)")),
+    "the panel uses no element a page styles globally",
+  );
   expect((await attr(page, "data-motion")) === "full", "motion defaults to the device");
   expect((await page.evaluate(() => window.__firstPaint?.theme)) === "light", "theme is set before the body");
   expect(
