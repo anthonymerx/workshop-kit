@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f5f2">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'"
+    >
+    <title>Workshop kit: every component</title>
+  </head>
+  <body>
+    <header class="demo-head">
+      <div class="demo-brand">
+        <p class="demo-name">Workshop kit</p>
+        <div id="shelf-mark"></div>
+      </div>
+      <div id="settings-host"></div>
+    </header>
+    <main class="demo-main">
+      <section class="demo-intro">
+        <h1>Every part a workshop takes from the kit</h1>
+        <p>
+          The settings panel, the shelf navigation and the tokens below are what a workshop vendors into
+          <code>src/kit/</code>. Open Settings and change anything: this page follows.
+        </p>
+      </section>
+
+      <section class="demo-block" aria-labelledby="reading-title">
+        <h2 id="reading-title">Reading layers</h2>
+        <p class="demo-help">Shown or hidden from Settings, Reading.</p>
+        <figure class="demo-reading">
+          <blockquote>
+            <p data-kit-layer="original" lang="grc">Σημεῖόν ἐστιν, οὗ μέρος οὐθέν.</p>
+            <p data-kit-layer="transliteration">Sēmeîón estin, hoû méros outhén.</p>
+            <p data-kit-layer="translation">A point is that which has no part.</p>
+          </blockquote>
+          <figcaption>Euclid, <cite>Elements</cite> I, Definition 1. English: T. L. Heath (1908).</figcaption>
+        </figure>
+      </section>
+
+      <section class="demo-block" aria-labelledby="diagram-title">
+        <h2 id="diagram-title">Diagram labels</h2>
+        <p class="demo-help">
+          Label size, construction lines and numerals come from Settings; the numbers are the 3, 4, 5 right
+          triangle.
+        </p>
+        <svg class="demo-diagram" viewBox="0 0 360 230" role="img" aria-labelledby="diagram-name">
+          <title id="diagram-name">A right triangle with sides 3, 4 and 5</title>
+          <path class="construction" d="M40 190H340M60 20V210" />
+          <path class="figure" d="M60 190H300L60 10Z" />
+          <path class="figure" d="M60 172h18v18" />
+          <text class="label" id="side-a" x="180" y="214" text-anchor="middle">4</text>
+          <text class="label" id="side-b" x="42" y="106" text-anchor="end">3</text>
+          <text class="label" id="side-c" x="194" y="92">5</text>
+        </svg>
+      </section>
+
+      <section class="demo-block" aria-labelledby="motion-title">
+        <h2 id="motion-title">Motion and sound</h2>
+        <p class="demo-help">The pendulum stops when motion is reduced; the tone follows Sound.</p>
+        <div class="demo-pendulum" aria-hidden="true"><span></span></div>
+        <button type="button" id="tone" class="demo-button">Play a tone</button>
+        <p id="tone-status" role="status"></p>
+      </section>
+
+      <section class="demo-block" aria-labelledby="tokens-title">
+        <h2 id="tokens-title">Tokens</h2>
+        <p class="demo-help">The semantic colours of the current theme.</p>
+        <ul class="demo-tokens" id="tokens"></ul>
+      </section>
+
+      <section class="demo-block" id="more"></section>
+    </main>
+    <footer class="demo-foot" id="footer">
+      <p class="demo-foot-note">Sample shelf data: three real workshops from Officina's catalogue.</p>
+    </footer>
+    <script type="module" src="/demo/demo.ts"></script>
+  </body>
+</html>

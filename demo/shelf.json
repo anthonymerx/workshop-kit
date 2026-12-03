@@ -1,0 +1,29 @@
+{
+  "officina": "https://antonsoo.github.io/officina/",
+  "self": {
+    "name": "workshop-kit",
+    "label": "Workshop kit",
+    "description": "The shared settings and navigation of the Officina workshops.",
+    "url": "https://antonsoo.github.io/officina/"
+  },
+  "related": [
+    {
+      "name": "stoicheia",
+      "label": "Stoicheia",
+      "description": "Double a polygon’s sides, then change one root estimate: does Archimedes’ circle bound still have a proof? Read the Greek and Latin, inspect ten original pages and save the complete illustrated argument.",
+      "url": "https://antonsoo.github.io/stoicheia/"
+    },
+    {
+      "name": "haidao",
+      "label": "Haidao",
+      "description": "Test Liu Hui’s sea-island recipe against two sightings, read Classical Chinese, and compare independent errors with shared additive offsets.",
+      "url": "https://antonsoo.github.io/haidao/"
+    },
+    {
+      "name": "seked",
+      "label": "Seked",
+      "description": "Dissect a square frustum into nine pieces; keep the Moscow papyrus calculation separate from the modern proof. Read six Rhind slope exercises, compare face and corner sections, and inspect the printed sources.",
+      "url": "https://antonsoo.github.io/seked/"
+    }
+  ]
+}
