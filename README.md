@@ -118,6 +118,23 @@ From the shelf root, for a workshop `<name>`:
 Inline SVG that a workshop also saves as a file keeps its literal colours; theme it from the page's CSS with selectors
 scoped to the figure (they outrank the SVG's own `<style>`), so saved files are unchanged.
 
+What the first rollouts (haidao, seked, sammu, grama, nautikon) taught:
+
+- Attribute selectors recolour drawn SVG on the page: `svg [fill="#173441"] { fill: var(--ink) }` (CSS outranks
+  presentation attributes). An inline `style="background:white"` on an `<svg>` needs `!important`.
+- Keep a panel that is dark by design (an instrument, a voyage chart) dark in both themes, and exclude it from the
+  recolouring with `:not(.panel svg)`.
+- On phones, fit the kit into the existing header row: an icon-only Settings button (hide its text visually, not
+  with `display: none`) and the Officina mark left to the footer. An extra header row pushes a workshop's first
+  controls below the fold, and some workshops test for that.
+- A `font:` shorthand or `font-size` on `:root` overrides the text-size setting; move the size to `--kit-root-size`.
+- `color: white` on an accent background becomes `color: var(--kit-accent-ink)`; `npm run test:kit` runs axe on
+  the whole page in Dark and finds the ones missed.
+- Name a PRAVIEL language only if PRAVIEL teaches it (Classical Latin, Ancient Greek, Classical Sanskrit, Classical
+  Chinese, Classical Arabic, Hebrew, Aramaic, Church Slavonic, Middle English, Gothic, Ancient Egyptian); leave
+  `language` out otherwise.
+- A workshop's long CI can fail on a real-time step when other sessions load the machine; rerun that step alone first.
+
 ## How it works
 
 The boot script and the page compute the same attributes from the same stored value. The script is plain ES2015
