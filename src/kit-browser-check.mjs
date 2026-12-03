@@ -4,8 +4,8 @@
 // Serves dist/ with vite preview and checks, in Chromium, on each page: the Settings
 // button and panel by keyboard alone, Dark applied before the first paint after a
 // reload, text size, reading layers, motion, reset, axe (no serious or critical
-// violation on the panel, or on the whole page in Light and Dark), and the panel at
-// 375 px. SHOTS=<dir> also saves screenshots at 1440 and 390 px in Light and Dark.
+// violation on the panel, or on the whole page in Light and Dark), the panel at
+// 375 px, and keyboard parity for every kit draggable on the page. SHOTS=<dir> also saves screenshots at 1440 and 390 px in Light and Dark.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -178,6 +178,28 @@ async function check(browser, url, file) {
   expect((await attr(page, "data-kit-hide")) === null, "Reset shows every layer");
   await axe(page, "panel, light", ".kit-settings");
   await page.keyboard.press("Escape");
+
+  // Every kit draggable on the page: keyboard parity, from its ends.
+  for (const knob of await page.locator("[data-kit-drag]").all()) {
+    if (!(await knob.isVisible())) continue;
+    const name = await knob.getAttribute("aria-label");
+    await knob.focus();
+    if ((await knob.getAttribute("role")) === "slider") {
+      await page.keyboard.press("End");
+      const max = await knob.getAttribute("aria-valuemax");
+      expect((await knob.getAttribute("aria-valuenow")) === max, `${name}: End reaches ${max}`);
+      await page.keyboard.press("Home");
+      const min = await knob.getAttribute("aria-valuemin");
+      expect((await knob.getAttribute("aria-valuenow")) === min, `${name}: Home reaches ${min}`);
+      await page.keyboard.press("ArrowRight");
+      expect((await knob.getAttribute("aria-valuenow")) !== min, `${name}: an arrow key moves it`);
+      expect(!!(await knob.getAttribute("aria-valuetext")), `${name}: it says its value in words`);
+    } else {
+      await page.keyboard.press("ArrowRight");
+      expect((await knob.getAttribute("aria-label")) !== name, `${name}: an arrow key moves it`);
+    }
+  }
+  if ((await page.locator("[data-kit-drag]").count()) > 0) await axe(page, "page with its draggables");
 
   for (const scheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: scheme });

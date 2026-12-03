@@ -61,6 +61,173 @@ const dialogOpen = (page) =>
 const activeIs = (page, selector) =>
   page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector);
 
+/** Drag, keyboard and touch checks on the demo's direct-manipulation section, from defaults. */
+async function dragChecks(page, context, name) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const now = async (loc) => Number(await loc.getAttribute("aria-valuenow"));
+  const center = async (loc) => {
+    const b = await loc.boundingBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const rod = page.locator('[data-kit-drag][aria-label="Rod length"]');
+  await rod.scrollIntoViewIfNeeded();
+
+  await rod.focus();
+  await page.keyboard.press("Home");
+  expect((await now(rod)) === 0, `${name}: Home goes to the minimum`);
+  await page.keyboard.press("ArrowRight");
+  expect((await now(rod)) === 0.5, `${name}: an arrow moves one step`);
+  await page.keyboard.press("Shift+ArrowRight");
+  expect((await now(rod)) === 5.5, `${name}: Shift moves ten steps`);
+  await page.keyboard.press("End");
+  expect((await now(rod)) === 10, `${name}: End goes to the maximum`);
+
+  // The knob sits on the redrawn mark.
+  const mark = async () =>
+    page.evaluate(() => {
+      const c = document.querySelector("#drag-figure .mark").getBoundingClientRect();
+      return { x: c.left + c.width / 2, y: c.top + c.height / 2 };
+    });
+  let k = await center(rod);
+  let m = await mark();
+  expect(Math.hypot(k.x - m.x, k.y - m.y) < 2, `${name}: the knob sits on the drawn mark`);
+
+  // Mouse: drag off the line; the value follows the projection, and the drag survives redraws.
+  await page.mouse.move(k.x + 5, k.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(k.x - 120, k.y + 40, { steps: 8 });
+  await page.mouse.up();
+  const dragged = await now(rod);
+  expect(dragged > 0 && dragged < 10, `${name}: a mouse drag changes the value (${dragged})`);
+  k = await center(rod);
+  m = await mark();
+  expect(Math.hypot(k.x - m.x, k.y - m.y) < 2, `${name}: the knob follows the mark after a drag`);
+  await page.waitForTimeout(400);
+  expect(
+    (await page.textContent("[data-kit-live]"))?.startsWith("Rod length:"),
+    `${name}: the end of a drag is announced`,
+  );
+
+  // Snapping: a drag that ends near 5 is caught at exactly 5.
+  const at = (v) =>
+    page.evaluate((value) => {
+      const svg = document.querySelector("#drag-figure svg");
+      const p = new DOMPoint(40 + (value / 10) * 220, 190).matrixTransform(svg.getScreenCTM());
+      return { x: p.x, y: p.y };
+    }, v);
+  k = await center(rod);
+  const target = await at(5.25);
+  await page.mouse.move(k.x, k.y);
+  await page.mouse.down();
+  await page.mouse.move(target.x, target.y, { steps: 6 });
+  await page.mouse.up();
+  expect((await now(rod)) === 5, `${name}: the drag snaps to the mark at 5 (${await now(rod)})`);
+
+  // Synthetic touch-type pointer events (no capture possible) still drag.
+  k = await center(rod);
+  const end = await at(8);
+  const touch = { pointerType: "touch", pointerId: 11, isPrimary: true, bubbles: true, button: 0 };
+  await rod.dispatchEvent("pointerdown", { ...touch, clientX: k.x, clientY: k.y });
+  await rod.dispatchEvent("pointermove", { ...touch, clientX: end.x, clientY: end.y });
+  await rod.dispatchEvent("pointerup", { ...touch, clientX: end.x, clientY: end.y });
+  expect((await now(rod)) === 8, `${name}: touch pointer events drag (${await now(rod)})`);
+  if (name === "chromium") {
+    // Real touch input through the DevTools protocol.
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+    k = await center(rod);
+    const two = await at(2);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: k.x, y: k.y }] });
+    for (let i = 1; i <= 5; i++)
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: k.x + ((two.x - k.x) * i) / 5, y: k.y }],
+      });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    expect((await now(rod)) === 2, `${name}: a real touch drag moves the rod (${await now(rod)})`);
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  }
+
+  const dial = page.locator('[data-kit-drag][aria-label="Dial hand"]');
+  await dial.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowLeft");
+  expect((await now(dial)) === 355, `${name}: an angle wraps below zero`);
+  const d0 = await center(dial);
+  const svgBox = await page.locator("#drag-figure svg").boundingBox();
+  const unit = svgBox.width / 720;
+  // Drag the hand to the bottom of the dial: 90 degrees.
+  await page.mouse.move(d0.x, d0.y);
+  await page.mouse.down();
+  await page.mouse.move(svgBox.x + 390 * unit, svgBox.y + 210 * unit + 20, { steps: 8 });
+  await page.mouse.up();
+  expect((await now(dial)) === 90, `${name}: dragging round the dial reads the angle (${await now(dial)})`);
+
+  const point = page.locator('[data-kit-drag][aria-roledescription="movable point"]');
+  const label0 = await point.getAttribute("aria-label");
+  await point.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowUp");
+  expect(
+    (await point.getAttribute("aria-label")) === "Free point: x 604, y 90",
+    `${name}: arrows move the point in two dimensions (${label0} -> ${await point.getAttribute("aria-label")})`,
+  );
+  const p0 = await center(point);
+  await page.mouse.move(p0.x, p0.y);
+  await page.mouse.down();
+  await page.mouse.move(p0.x + 400, p0.y + 400, { steps: 5 });
+  await page.mouse.up();
+  expect(
+    (await point.getAttribute("aria-label")) === "Free point: x 680, y 210",
+    `${name}: the point stays in its region (${await point.getAttribute("aria-label")})`,
+  );
+
+  const grip = page.locator('[data-kit-drag][aria-label="Turn the block"]');
+  const turn0 = await now(grip);
+  await page.locator("#turn-figure").scrollIntoViewIfNeeded();
+  const block = await page.locator("#turn-figure svg").boundingBox();
+  await page.mouse.move(block.x + block.width / 2, block.y + block.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(block.x + block.width / 2 + 80, block.y + block.height / 2, { steps: 8 });
+  await page.mouse.up();
+  expect(
+    (await now(grip)) === turn0 + 40,
+    `${name}: dragging the block turns it (${turn0} -> ${await now(grip)})`,
+  );
+  expect(await activeIs(page, '[aria-label="Turn the block"]'), `${name}: a surface drag focuses its grip`);
+
+  // The spring settles over time, or at once under reduced motion.
+  await page.click("#settle");
+  const moving = Number(await page.getAttribute("#settle-weight", "cx"));
+  expect(moving < 320, `${name}: the weight is still on its way (${moving})`);
+  await page
+    .waitForFunction(() => document.querySelector("#settle-weight").getAttribute("cx") === "320.00", null, {
+      timeout: 4000,
+    })
+    .catch(() => {});
+  expect((await page.getAttribute("#settle-weight", "cx")) === "320.00", `${name}: the weight comes to rest`);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(100);
+  await page.click("#settle");
+  expect(
+    (await page.getAttribute("#settle-weight", "cx")) === "40.00",
+    `${name}: reduced motion settles at once`,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  if (SHOTS) {
+    await rod.scrollIntoViewIfNeeded();
+    await page.mouse.move((await center(rod)).x, (await center(rod)).y);
+    await page.mouse.down();
+    await page.mouse.move((await center(rod)).x + 30, (await center(rod)).y, { steps: 3 });
+    await page.screenshot({ path: join(SHOTS, `${name}-1440-mid-drag.png`) });
+    await page.mouse.up();
+  }
+}
+
 async function run(browserType) {
   const name = browserType.name();
   console.log(`${name}`);
@@ -258,6 +425,7 @@ async function run(browserType) {
     }
     await page.keyboard.press("Escape");
   }
+  await dragChecks(page, context, name);
   expect(errors.length === 0, `no page errors: ${errors.join(" | ")}`);
   await browser.close();
 }

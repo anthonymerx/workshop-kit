@@ -20,6 +20,9 @@ It is MIT-licensed, has no runtime dependencies, and ships about 7.5 KB gzipped 
 | `dom.ts` | `startSettings(config)`: loads, applies, and keeps settings applied when the reader, the device or another tab changes them. |
 | `panel.ts`, `kit.css` | `mountSettings(host, kit)`: a Settings button and a modal dialog (Appearance, Reading, Motion, Sound, and the workshop's own options). |
 | `shelf.ts` | `mountShelfMark`, `mountMoreWorkshops`, `mountFooter`: the "Part of Officina" mark, three related workshops, and the footer block (licence, source, sources and credits, PRAVIEL). |
+| `track.ts` | The geometry of dragging, without the DOM: tracks along a line, round a circle, along any path the workshop's model draws, and relative tracks for turning and pulling; clamping, wrapping, rounding to a step, snapping to marks, and the value after each key. |
+| `drag.ts` | `draggable(host, options)` and `draggablePoint(host, options)`: a focusable knob over the drawing, dragged with mouse, pen or touch, moved by keyboard, announced when a drag ends. |
+| `motion.ts` | `tween`, `drawStroke` and `spring`: motion that shows what changed, and jumps to its end state under reduced motion. |
 | `vite.ts` | `workshopKit(config)`: a Vite plugin that puts the boot script into every page and allows its hash in a Content-Security-Policy meta. |
 | `kit-check.mjs` | `npm run kit:check` in a workshop: fails when the vendored copy differs from what the sync wrote. |
 | `kit-browser-check.mjs` | `npm run test:kit` in a workshop, after its build: serves `dist/` and checks each page in Chromium (keyboard use, Dark painted first after a reload, text size, reading layers, motion, reset, axe on the panel and on the whole page in Light and Dark, the panel at 375 px). `SHOTS=<dir>` also saves screenshots at 1440 and 390 px. |
@@ -44,6 +47,29 @@ Choices apply at once and are saved in the browser (only what differs from the d
 native `<dialog>`: it opens with Enter or Space on the button, takes focus to the current choice, works with arrow
 keys and Tab, closes with Escape, the close button or a click outside, and returns focus to the button. On screens
 narrower than 40rem it is a bottom sheet.
+
+## Direct manipulation
+
+Workshops redraw their SVG on every change, so the kit never binds to a drawn mark. It puts its own knob (a
+44 px target, `role="slider"`) in a layer over a host element the workshop does not rewrite, at the position the
+workshop's model gives for the value, and moves it whenever the drawing changes.
+
+```ts
+draggable(board, {                       // board: a wrapper around the redrawn <svg>
+  track: pathTrack((grip) => model.gripPoint(grip), 9, 45, 0.01),
+  value: state.grip,
+  label: "Cord grip",
+  space: () => board.querySelector("svg"),
+  snaps: [12, 15], detent: 0.3,          // the source's marks catch the drag
+  valueText: (v) => `${v} units`,
+  onInput: (v) => change({ grip: v }),   // keep the old slider in sync here too
+});
+```
+
+Arrow keys move one step, Shift ten, Home and End go to the limits. A drag may also start anywhere on a
+`surface` (turning a solid), filtered by `accept`. When a drag ends the kit announces the value through one polite
+live region. `draggablePoint` moves a point in two dimensions inside a rectangle. Relative tracks (`turnTrack`,
+`pullTrack`) read the pointer's movement in screen pixels rather than its position.
 
 ## Adopting the kit
 

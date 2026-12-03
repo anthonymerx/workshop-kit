@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Direct manipulation: `draggable` and `draggablePoint` with tracks along a line, a circle, any path, and
+  relative turning and pulling; snapping to marks; keyboard parity; an announced value when a drag ends;
+  44 px knobs in a layer that survives the workshop's redraws.
+- Motion helpers `tween`, `drawStroke` and `spring`, which jump to the end under reduced motion.
+- `test:kit` checks every kit draggable on a page from the keyboard.
+
 ## 0.1.0 (2026-12-03)
 
 - Design tokens: spacing, type scale, radii, semantic colours and motion, with Light and Dark themes selected by `data-theme`.

@@ -57,6 +57,29 @@
         </svg>
       </section>
 
+      <section class="demo-block" aria-labelledby="drag-title">
+        <h2 id="drag-title">Direct manipulation</h2>
+        <p class="demo-help">
+          Drag a ringed point, or focus it and use the arrow keys: Shift moves ten steps, Home and End go to
+          the ends. The drawing is redrawn on every change, as a workshop's is.
+        </p>
+        <div id="drag-host" class="demo-drag">
+          <div id="drag-figure"></div>
+        </div>
+        <p id="drag-readout" class="demo-help" aria-hidden="true"></p>
+        <div id="turn-host" class="demo-drag demo-turn">
+          <div id="turn-figure"></div>
+        </div>
+        <p class="demo-help">Turn the block by dragging it anywhere, or with the grip below it.</p>
+        <p>
+          <button type="button" id="settle" class="demo-button">Let the weight settle</button>
+        </p>
+        <svg class="demo-settle" viewBox="0 0 360 40" aria-hidden="true">
+          <line x1="20" y1="20" x2="340" y2="20" />
+          <circle id="settle-weight" cx="40" cy="20" r="9" />
+        </svg>
+      </section>
+
       <section class="demo-block" aria-labelledby="motion-title">
         <h2 id="motion-title">Motion and sound</h2>
         <p class="demo-help">The pendulum stops when motion is reduced; the tone follows Sound.</p>
