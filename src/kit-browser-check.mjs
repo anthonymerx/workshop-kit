@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-nocheck: a Node script, not page code; workshops that type-check JavaScript skip it.
 // The workshop kit's integration check, run in a workshop after its build:
 //   node src/kit/kit-browser-check.mjs [page.html ...]     (default: index.html)
 // Serves dist/ with vite preview and checks, in Chromium, on each page: the Settings

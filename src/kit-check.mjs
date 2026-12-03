@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-nocheck: a Node script, not page code; workshops that type-check JavaScript skip it.
 // Fails when this vendored copy of the workshop kit differs from what
 // .tools/kit_sync.py wrote: a file edited, missing or added by hand.
 // Run as `npm run kit:check`. To change the kit, change showcases/workshop-kit and re-sync.
