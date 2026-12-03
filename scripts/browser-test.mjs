@@ -216,6 +216,13 @@ async function run(browserType) {
   await axe(page, "light panel");
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}-1440-light-panel.png`) });
 
+  await page.keyboard.press("Escape");
+  await page.click(".kit-settings-button");
+  expect((await page.textContent(".kit-status")) === "", "the reset notice is gone when the panel reopens");
+  expect(
+    (await page.evaluate(() => document.querySelector(".kit-settings-body").scrollTop)) === 0,
+    "the panel reopens at the top",
+  );
   await page.emulateMedia({ colorScheme: "dark" });
   await page.waitForTimeout(100);
   expect((await attr(page, "data-theme")) === "dark", "System follows the device when it switches to dark");

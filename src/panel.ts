@@ -323,8 +323,10 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
 
   const open = () => {
     if (dialog.open) return;
+    status.textContent = "";
     render();
     dialog.showModal();
+    body.scrollTop = 0;
     body.querySelector<HTMLInputElement>("input:checked, input")?.focus();
   };
   const shut = () => {
