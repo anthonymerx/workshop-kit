@@ -36,7 +36,7 @@ extra theme, three reading layers, an alternative typeface, sound, a toggle and 
 | --- | --- | --- |
 | Appearance | Theme: System, Light, Dark, and any theme the workshop registers | `data-theme`, `data-scheme` |
 | | Text size: four steps (0.875, 1, 1.125, 1.25 of the root size) | `data-kit-text`, `--kit-text-scale` |
-| | Diagram labels: four steps (0.85, 1, 1.2, 1.4) | `data-kit-labels`, `--kit-label-scale` |
+| | Diagram labels: four steps (0.85, 1, 1.2, 1.4); left out when the config says `diagrams: false` | `data-kit-labels`, `--kit-label-scale` |
 | Reading | Original script, transliteration, translation: whichever the workshop has; one always stays shown | `data-kit-hide` |
 | | Typeface, if the workshop registers an alternative | `data-kit-typeface` |
 | Motion | System, Full, Reduced | `data-motion` |

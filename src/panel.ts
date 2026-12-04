@@ -184,24 +184,28 @@ export function mountSettings(host: HTMLElement, kit: KitRuntime): SettingsPanel
         (text) => set({ text }),
         "kit-steps",
       ),
-      radioGroup(
-        "Diagram labels",
-        name("labels"),
-        LABEL_STEPS.map((label, index) => ({
-          value: index,
-          label: el(
-            "span",
-            { class: "kit-choice-body" },
-            el("span", { class: `kit-label-sample kit-step-${index}`, "aria-hidden": "true" }, "12"),
-            el("span", { class: "kit-visually-hidden" }, label),
-          ),
-          title: label,
-        })),
-        s.labels,
-        (labels) => set({ labels }),
-        "kit-steps",
-      ),
     );
+    if (config.diagrams !== false) {
+      appearance.append(
+        radioGroup(
+          "Diagram labels",
+          name("labels"),
+          LABEL_STEPS.map((label, index) => ({
+            value: index,
+            label: el(
+              "span",
+              { class: "kit-choice-body" },
+              el("span", { class: `kit-label-sample kit-step-${index}`, "aria-hidden": "true" }, "12"),
+              el("span", { class: "kit-visually-hidden" }, label),
+            ),
+            title: label,
+          })),
+          s.labels,
+          (labels) => set({ labels }),
+          "kit-steps",
+        ),
+      );
+    }
     sections.push(appearance);
 
     const layers = config.reading ?? [];

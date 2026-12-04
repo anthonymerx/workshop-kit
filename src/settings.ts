@@ -53,6 +53,8 @@ export interface KitConfig {
   /** Register an alternative typeface by naming both faces. */
   readonly typeface?: { readonly standard: string; readonly alternative: string };
   readonly sound?: boolean;
+  /** False for a page without diagrams: Settings then leaves out the diagram label size. */
+  readonly diagrams?: boolean;
   readonly options?: readonly WorkshopOption[];
 }
 
