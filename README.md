@@ -25,7 +25,7 @@ navigation, dragging and motion, measured by `npm run size` against a 15 KB budg
 | `motion.ts` | `tween`, `drawStroke` and `spring`: motion that shows what changed, and jumps to its end state under reduced motion. |
 | `vite.ts` | `workshopKit(config)`: a Vite plugin that puts the boot script into every page and allows its hash in a Content-Security-Policy meta. |
 | `kit-check.mjs` | `npm run kit:check` in a workshop: fails when the vendored copy differs from what the sync wrote. |
-| `kit-browser-check.mjs` | `npm run test:kit` in a workshop, after its build: serves `dist/` and checks each page in Chromium (keyboard use, Dark painted first after a reload, text size, reading layers, motion, reset, axe on the panel and on the whole page in Light and Dark, the panel at 375 px). `SHOTS=<dir>` also saves screenshots at 1440 and 390 px. |
+| `kit-browser-check.mjs` | `npm run test:kit` in a workshop, after its build: serves `dist/` and checks each page in Chromium (keyboard use, Dark painted first after a reload, text size, reading layers, motion, reset, axe on the panel and on the whole page in Light and Dark, the panel at 375 px). `SHOTS=<dir>` also saves screenshots at 1440 and 390 px; `KIT_DIST=<dir>` names a build directory other than `dist/`. |
 
 `npm run dev` serves a demo page that uses every part. It registers one of everything a workshop can register: an
 extra theme, three reading layers, an alternative typeface, sound, a toggle and a choice.
