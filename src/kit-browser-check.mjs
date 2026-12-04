@@ -121,7 +121,9 @@ async function check(browser, url, file) {
     );
     expect((await button.count()) === 1, "one Settings button");
     expect((await button.textContent())?.trim() === "Settings", "the button is labelled Settings");
-    expect((await page.locator(".kit-shelf-mark").count()) === 1, "the Officina mark is on the page");
+    // Pages that carry the shelf strip carry the Officina mark too (officina itself has neither).
+    if ((await page.locator(".kit-more").count()) > 0)
+      expect((await page.locator(".kit-shelf-mark").count()) === 1, "the Officina mark is on the page");
     await axe(page, "whole page, light");
     await shot("1440-light");
 
