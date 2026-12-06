@@ -112,7 +112,7 @@ From the shelf root, for a workshop `<name>`:
    setting scales every `rem`. Multiply SVG label sizes by `var(--kit-label-scale)`. Mark the source text's layers
    with `data-kit-layer="original"`, `"transliteration"` or `"translation"`. Where a workshop reads
    `prefers-reduced-motion` in script, use `motionReduced()` instead, so the reader's choice wins.
-7. Run `npm run check` and `SHOTS=/tmp/claude-1000/<name> npm run test:kit`, open the screenshots at 1440 and 390 px
+7. Run `npm run check` and `SHOTS="$(mktemp -d)" npm run test:kit`, open the screenshots at 1440 and 390 px
    in light and dark, and commit `src/kit/` with the change.
 
 Inline SVG that a workshop also saves as a file keeps its literal colours; theme it from the page's CSS with selectors
