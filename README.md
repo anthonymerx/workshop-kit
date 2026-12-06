@@ -10,6 +10,27 @@ copy, gives it its own colours and faces through tokens, and keeps its own look.
 It is MIT-licensed, has no runtime dependencies, and ships about 11 KB gzipped (JavaScript and CSS for settings,
 navigation, dragging and motion, measured by `npm run size` against a 15 KB budget).
 
+## Run the demo
+
+With Node.js 24 or later, clone the kit and start its demo.
+
+```sh
+git clone https://github.com/antonsoo/workshop-kit.git
+cd workshop-kit
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:4390/`. Change the theme in Settings, then reload to see the saved choice.
+The [demo entry module](demo/demo.ts) shows how the page connects its controls to the kit.
+
+## Trace a workshop's copy
+
+Each workshop records its kit revision and file hashes in `src/kit/KIT.json`. For example,
+Haidao records `beec30f`. In the kit checkout, `git show beec30f:src/settings.ts` opens the
+settings source at that revision. In the workshop checkout, `npm run kit:check` verifies the
+vendored files against their recorded hashes. [Haidao manifest](https://github.com/antonsoo/haidao/blob/4e220c338a715c7e90603e55e936e39ddd4c68b4/src/kit/KIT.json)
+
 ## What is in it
 
 | File | What it does |
@@ -73,7 +94,7 @@ live region. `draggablePoint` moves a point in two dimensions inside a rectangle
 
 ## Adopting the kit
 
-From the shelf root, for a workshop `<name>`:
+Shelf maintainers use the private `.tools` checkout to sync a workshop. Run these steps from the shelf root for a workshop named `<name>`.
 
 1. Vendor it: `python3 .tools/kit_sync.py <name>`. This writes `src/kit/` (the kit files, `shelf.json`, `LICENSE`,
    `KIT.json`) and adds the `kit:check` and `test:kit` scripts to package.json.
