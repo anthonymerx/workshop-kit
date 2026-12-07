@@ -23,8 +23,8 @@ mountShelfMark(byId("shelf-mark"), shelf);
 mountMoreWorkshops(byId("more"), shelf);
 mountFooter(byId("footer"), shelf, {
   licence: "MIT",
-  repository: "https://github.com/antonsoo/workshop-kit",
-  sources: "https://github.com/antonsoo/workshop-kit#credits",
+  repository: "https://github.com/anthonymerx/workshop-kit",
+  sources: "https://github.com/anthonymerx/workshop-kit#credits",
   language: "Ancient Greek",
 });
 
