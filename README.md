@@ -185,7 +185,7 @@ npm run test:kit       # the integration check every workshop runs, here against
 
 ## License
 
-MIT, Copyright (c) 2026 Anthony Mercer. See [LICENSE](LICENSE).
+MIT, Copyright (c) 2026-2027 Anthony Mercer. See [LICENSE](LICENSE).
 
 ## Credits
 
